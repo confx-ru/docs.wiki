@@ -5,7 +5,7 @@ curl --location 'https://confx.ru/api/updates' \
      --header 'Authorization: Bearer TOKEN'
 ```
 
-В ответ вы будете получать следующие сообщения в виде Server-Sent Events
+В ответ вы будете получать события о том что флаг обновился в виде Server-Sent Events
 
 ```json
 {
@@ -15,12 +15,35 @@ curl --location 'https://confx.ru/api/updates' \
   "payload": {
     "value": true
   }
-}'
+}
+```
+
+JSON Schema события:
+
+```json
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "id": { "type": "string" },
+    "flag_name": { "type": "string" },
+    "flag_type": { "enum": ["string", "number", "boolean"] },
+    "payload": { 
+      "anyOf": [
+        { "type": "object" },
+        { "type": "number" },
+        { "type": "string" },
+        { "type": "boolean" }
+      ]
+    }
+  },
+  "required": ["id", "flag_name", "flag_type", "payload"]
+}
 ```
 
 * `id` — уникальный идентификатор обновления
 * `flag_name` — название флага
-* `flat_type` — тип флага (string, boolean, integer, double)
+* `flat_type` — тип флага (`string`, `boolean`, `number`)
 * `payload` — значение флага
 
 Уникальный идентификатор обновления представляет собой UUIDv7, что позволяет использовать его для дедупликации обновлений и их сортировки
